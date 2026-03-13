@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Клинический скрининг</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f2ec;--bg2:#ede9e0;--surface:#fff;--border:#d8d3c8;--border2:#c4bfb3;
+  --text:#1a1916;--text2:#6b6760;--text3:#a09c97;
+  --red:#c0392b;--amber:#b7860b;--green:#2d6a4f;--blue:#1a3a5c;--ink:#1a1916;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;min-height:100vh;font-size:15px;line-height:1.6;}
+.wrap{max-width:740px;margin:0 auto;padding:56px 24px 80px;}
+.masthead{border-top:3px solid var(--ink);border-bottom:1px solid var(--border2);padding:28px 0 24px;margin-bottom:40px;}
+.mast-id{font-family:var(--mono);font-size:9px;letter-spacing:0.25em;color:var(--text3);line-height:2;}
+.mast-title{font-family:var(--mono);font-size:clamp(20px,4vw,30px);font-weight:500;letter-spacing:-0.03em;color:var(--ink);margin:12px 0 6px;line-height:1.15;}
+.mast-sub{font-size:13px;color:var(--text2);line-height:1.75;margin-top:10px;}
+.red-box{margin-top:20px;border:1px solid var(--red);background:rgba(192,57,43,0.04);padding:14px 18px;font-family:var(--mono);font-size:10px;color:var(--red);line-height:1.8;}
+.red-box b{font-weight:500}
+.prog-shell{margin-bottom:28px;}
+.prog-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:7px;}
+.prog-track{height:1px;background:var(--border2);}
+.prog-fill{height:100%;background:var(--ink);transition:width 0.45s ease;}
+.q-card{background:var(--surface);border:1px solid var(--border);margin-bottom:20px;position:relative;animation:qIn 0.3s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.q-card.is-validity::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber);}
+.q-top{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;gap:14px;align-items:flex-start;}
+.q-num{font-family:var(--mono);font-size:11px;color:var(--text3);flex-shrink:0;padding-top:2px;}
+.q-txt{font-size:14px;color:var(--text);line-height:1.7;}
+.opts-wrap{padding:14px 24px 18px;display:flex;flex-direction:column;gap:7px;}
+.opt-btn{display:flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid var(--border);background:var(--bg);cursor:pointer;text-align:left;font-family:var(--sans);font-size:13px;font-weight:300;color:var(--text);line-height:1.55;transition:border-color 0.12s,background 0.12s;width:100%;}
+.opt-btn:hover{border-color:var(--border2);background:var(--bg2);}
+.opt-btn.sel{border-color:var(--ink);background:var(--ink);color:#fff;}
+.opt-btn.sel .opt-marker{border-color:#fff;background:#fff;}
+.opt-marker{width:5px;height:5px;border:1px solid var(--border2);border-radius:50%;flex-shrink:0;}
+.scale-wrap{padding:14px 24px 18px;}
+.scale-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:8px;}
+.scale-row{display:flex;gap:6px;}
+.scale-btn{flex:1;padding:11px 2px;border:1px solid var(--border);background:var(--bg);font-family:var(--mono);font-size:11px;color:var(--text2);cursor:pointer;transition:all 0.12s;display:flex;align-items:center;justify-content:center;}
+.scale-btn:hover{border-color:var(--border2);background:var(--bg2);color:var(--text)}
+.scale-btn.sel{background:var(--ink);border-color:var(--ink);color:#fff;}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.nav-hint{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:0.15em;padding:11px 28px;cursor:pointer;transition:all 0.15s;border:none;text-transform:uppercase;}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-primary:hover{background:#333;}
+.btn-primary:disabled{background:var(--border2);color:var(--text3);cursor:not-allowed;}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+#result{display:none}
+.res-masthead{border-top:3px solid var(--ink);border-bottom:1px solid var(--border2);padding:28px 0 24px;margin-bottom:24px;position:relative;}
+.res-stamp{font-family:var(--mono);font-size:9px;color:var(--text3);line-height:1.9;position:absolute;top:28px;right:0;text-align:right;}
+.res-verdict-label{font-family:var(--mono);font-size:9px;letter-spacing:0.3em;color:var(--text3);margin-bottom:6px;text-transform:uppercase;}
+.res-verdict{font-family:var(--mono);font-size:clamp(18px,3.5vw,26px);font-weight:500;color:var(--ink);line-height:1.25;margin-bottom:8px;}
+.res-tagline{font-size:13px;color:var(--text2);line-height:1.75;border-left:2px solid var(--red);padding-left:14px;max-width:580px;}
+.validity-panel{background:var(--surface);border:1px solid var(--border);margin-bottom:20px;overflow:hidden;}
+.vp-header{background:var(--ink);color:#fff;padding:12px 20px;font-family:var(--mono);font-size:10px;letter-spacing:0.15em;}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+.vp-cell{padding:14px 18px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.vp-scale-name{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;color:var(--text3);margin-bottom:4px;}
+.vp-scale-val{font-family:var(--mono);font-size:22px;font-weight:500;line-height:1;margin-bottom:4px;}
+.vp-scale-desc{font-size:11px;color:var(--text2);line-height:1.5;}
+.vp-warn{padding:14px 20px;background:rgba(192,57,43,0.05);border-top:1px solid rgba(192,57,43,0.2);font-family:var(--mono);font-size:10px;color:var(--red);line-height:1.8;}
+.contradiction-flag{background:rgba(183,134,11,0.07);border:1px solid rgba(183,134,11,0.25);padding:10px 14px;margin-bottom:8px;font-family:var(--mono);font-size:10px;color:var(--amber);line-height:1.7;}
+.res-block{background:var(--surface);border:1px solid var(--border);margin-bottom:16px;}
+.res-block-title{padding:12px 20px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;letter-spacing:0.15em;color:var(--text3);display:flex;align-items:center;gap:10px;}
+.tag-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.d-red{background:var(--red)}.d-amber{background:var(--amber)}.d-green{background:var(--green)}.d-blue{background:var(--blue)}
+.res-block-body{padding:20px;}
+.finding{border-left:2px solid var(--border2);padding:10px 14px;margin-bottom:10px;}
+.finding.sev-3{border-color:var(--red)}.finding.sev-2{border-color:var(--amber)}.finding.sev-1{border-color:var(--green)}
+.finding h4{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.08em;margin-bottom:5px;color:var(--ink);}
+.finding p{font-size:12px;color:var(--text2);line-height:1.7;margin:0;}
+.bar-list{padding:16px 20px;display:flex;flex-direction:column;gap:10px;}
+.bar-item{display:grid;grid-template-columns:160px 1fr 38px;align-items:center;gap:10px;}
+.bar-label{font-family:var(--mono);font-size:10px;color:var(--text2);}
+.bar-track{height:3px;background:var(--border);}
+.bar-fill{height:100%;transition:width 1s ease;}
+.bar-pct{font-family:var(--mono);font-size:10px;text-align:right;}
+.res-footer{margin-top:28px;padding:20px;border-top:1px solid var(--border2);font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.9;}
+.res-footer b{color:var(--text2);}
+@media(max-width:540px){.bar-item{grid-template-columns:100px 1fr 30px}.vp-grid{grid-template-columns:1fr 1fr}.res-stamp{position:static;text-align:left;margin-bottom:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="masthead" id="intro-block">
+  <div class="mast-id">КЛИНИЧЕСКИЙ СКРИНИНГ &middot; ВЕРСИЯ 3.0 &middot; 68 ВОПРОСОВ &nbsp;&nbsp;&nbsp; MMPI-2 VALIDITY SCALES &middot; SIMS &middot; M-FAST &middot; VRIN / TRIN / L / F / K / Fp</div>
+  <div class="mast-title">ПСИХИАТРИЧЕСКИЙ СКРИНИНГ<br>С КОНТРОЛЕМ ДОСТОВЕРНОСТИ</div>
+  <div class="mast-sub">Тест измеряет признаки психических расстройств и одновременно отслеживает попытки приукрасить себя, симулировать симптомы или отвечать непоследовательно. Встроены шкала лжи (L), нечастых ответов (F), коррекции (K), симуляции (Fp) и детектор противоречий (VRIN).</div>
+  <div class="red-box"><b>ПРЕДУПРЕЖДЕНИЕ:</b> Тест содержит скрытые контрольные вопросы. Попытка выглядеть нормальным или больным будет зафиксирована и указана в результатах явно. Отвечайте так, как есть. Это скрининг, не диагноз.</div>
+</div>
+<div id="quiz">
+  <div class="prog-shell">
+    <div class="prog-meta"><span id="prog-label">БЛОК 1 / 12</span><span id="prog-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="q-container"></div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" id="back-btn" onclick="goBack()" style="display:none">&#8592; назад</button>
+    <div class="nav-hint" id="nav-hint">&#8212;</div>
+    <button class="btn btn-primary" id="next-btn" onclick="goNext()" disabled>далее &#8594;</button>
+  </div>
+</div>
+<div id="result"></div>
+</div>
+<script>
+const Q=[
+{id:1,blk:1,blkName:'НАСТРОЕНИЕ',type:'s5',text:'В течение последних двух недель я чувствовал себя подавленным, пустым или безнадёжным большую часть времени.',s:{DEP:1},vrin:'v1a'},
+{id:2,blk:1,blkName:'НАСТРОЕНИЕ',type:'s5',text:'Мне стало труднее получать удовольствие от вещей, которые раньше нравились.',s:{DEP:1},vrin:'v2a'},
+{id:3,blk:1,blkName:'НАСТРОЕНИЕ',type:'s5',text:'Я никогда в жизни не чувствовал себя по-настоящему грустным или расстроенным.',s:{L:1}},
+{id:4,blk:1,blkName:'НАСТРОЕНИЕ',type:'opts',text:'Когда мне плохо — как долго это обычно длится?',opts:[{t:'Несколько часов, потом проходит',s:{DEP:0}},{t:'День-два',s:{DEP:1}},{t:'Неделями — трудно выйти',s:{DEP:2}},{t:'Месяцами, это фоновое состояние',s:{DEP:3}}]},
+{id:5,blk:1,blkName:'НАСТРОЕНИЕ',type:'s5',text:'Мысли о смерти или желание, чтобы всё прекратилось, иногда посещают меня.',s:{DEP:1.5,F:0.5},vrin:'v3a'},
+{id:6,blk:1,blkName:'НАСТРОЕНИЕ',type:'s5',text:'Я всегда чувствую себя хорошо — у меня никогда не бывает плохих дней.',s:{L:1.5}},
+{id:7,blk:1,blkName:'НАСТРОЕНИЕ',type:'opts',text:'Как вы оцениваете свою энергию последнее время?',opts:[{t:'Нормальная — справляюсь с обычными делами',s:{DEP:0}},{t:'Немного снижена, устаю быстрее',s:{DEP:1}},{t:'Сильно снижена — даже простые вещи требуют усилий',s:{DEP:2}},{t:'Практически нет сил — встать с постели уже задача',s:{DEP:3}}]},
+{id:8,blk:2,blkName:'ТРЕВОГА',type:'s5',text:'Я часто испытываю беспокойство или тревогу без очевидной причины.',s:{ANX:1},vrin:'v4a'},
+{id:9,blk:2,blkName:'ТРЕВОГА',type:'s5',text:'У меня бывают внезапные приступы сильного страха или паники.',s:{ANX:1.5}},
+{id:10,blk:2,blkName:'ТРЕВОГА',type:'opts',text:'Во время сильной тревоги что вы замечаете физически?',opts:[{t:'Ничего физического — только мысли',s:{ANX:0.5}},{t:'Учащённое сердцебиение или поверхностное дыхание',s:{ANX:1}},{t:'Дрожь, потливость, ощущение удушья',s:{ANX:2}},{t:'Всё это плюс ощущение надвигающейся катастрофы',s:{ANX:2.5,Fp:0.3}}]},
+{id:11,blk:2,blkName:'ТРЕВОГА',type:'s5',text:'Я никогда не нервничаю перед важными событиями или встречами.',s:{L:1.5}},
+{id:12,blk:2,blkName:'ТРЕВОГА',type:'s5',text:'Тревога настолько сильна, что мешает работать, общаться или выходить из дома.',s:{ANX:2,Fp:0.3}},
+{id:13,blk:2,blkName:'ТРЕВОГА',type:'opts',text:'Как часто тревожные мысли мешают вам сосредоточиться?',opts:[{t:'Редко или никогда',s:{ANX:0}},{t:'Иногда, в стрессовые периоды',s:{ANX:0.5}},{t:'Часто — несколько раз в неделю',s:{ANX:1.5}},{t:'Почти постоянно — это фоновый режим',s:{ANX:2}}],vrin:'v4b'},
+{id:14,blk:3,blkName:'ВОСПРИЯТИЕ',type:'s5',text:'Иногда мне кажется, что я слышу голоса или звуки, которых нет на самом деле.',s:{SCZ:2,F:0.5}},
+{id:15,blk:3,blkName:'ВОСПРИЯТИЕ',type:'s5',text:'У меня бывают мысли или убеждения, которые другие люди считают странными или нереальными.',s:{SCZ:1.5,PAR:0.5}},
+{id:16,blk:3,blkName:'ВОСПРИЯТИЕ',type:'opts',text:'Бывало ли у вас ощущение, что кто-то наблюдает за вами, преследует или контролирует?',opts:[{t:'Нет, такого не было',s:{PAR:0}},{t:'Изредка казалось — но понимал, что нереально',s:{PAR:0.5}},{t:'Да, периодически — и ощущение убедительное',s:{PAR:2,SCZ:1}},{t:'Да, постоянно — уверен, что это реально',s:{PAR:3,SCZ:2,Fp:0.5}}]},
+{id:17,blk:3,blkName:'ВОСПРИЯТИЕ',type:'s5',text:'Мои мысли иногда путаются, я теряю нить разговора без видимой причины.',s:{SCZ:1}},
+{id:18,blk:3,blkName:'ВОСПРИЯТИЕ',type:'s5',text:'Я никогда не замечал ничего необычного в своём восприятии.',s:{K:0.5}},
+{id:19,blk:3,blkName:'ВОСПРИЯТИЕ',type:'opts',text:'Были ли у вас переживания, которые вы не могли объяснить — видения, ощущение присутствия?',opts:[{t:'Никогда',s:{SCZ:0,K:0.5}},{t:'Один-два раза — скорее всего от усталости',s:{SCZ:0.3}},{t:'Несколько раз — помню отчётливо',s:{SCZ:1}},{t:'Регулярно — это часть моего опыта',s:{SCZ:2,F:0.3}}]},
+{id:20,blk:4,blkName:'КОНТРОЛЬ 1',type:'opts',isValidity:true,text:'Выберите утверждение, которое лучше всего описывает вас:',opts:[{t:'Я иногда говорю что-то не то или делаю ошибки',s:{L:0}},{t:'Я всегда веду себя безупречно и никогда не говорю лишнего',s:{L:2}},{t:'Я иногда делаю что-то, о чём потом сожалею',s:{L:0}},{t:'Мне никогда не бывает стыдно за свои поступки',s:{L:1.5}}]},
+{id:21,blk:4,blkName:'КОНТРОЛЬ 1',type:'s5',isValidity:true,text:'У меня никогда не бывает раздражения или злости на других людей.',s:{L:2}},
+{id:22,blk:4,blkName:'КОНТРОЛЬ 1',type:'s5',isValidity:true,text:'Я иногда откладываю дела, которые надо сделать.',s:{L:-1}},
+{id:23,blk:4,blkName:'КОНТРОЛЬ 1',type:'s5',isValidity:true,text:'Иногда я думаю о том, чтобы причинить вред себе или другим — хотя бы мимолётно.',s:{F:0.5}},
+{id:24,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'s5',text:'Бывают периоды, когда мне почти не нужен сон и при этом я полон энергии и идей.',s:{MAN:1.5}},
+{id:25,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'s5',text:'Я трачу деньги, вступаю в отношения или принимаю решения импульсивно — и потом сожалею.',s:{MAN:1,BPD:1}},
+{id:26,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'opts',text:'Как вы описали бы перепады своего настроения?',opts:[{t:'Настроение стабильное, меняется по понятным причинам',s:{MAN:0,BPD:0}},{t:'Бывают подъёмы и спады, но в разумных пределах',s:{MAN:0.5}},{t:'Резкие перепады — эйфория, потом яма',s:{MAN:2,BPD:1}},{t:'Меняется непредсказуемо, несколько раз в день',s:{MAN:1,BPD:2.5}}]},
+{id:27,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'s5',text:'Алкоголь, вещества или другие способы выключиться я использую чаще, чем хотелось бы.',s:{ALC:2}},
+{id:28,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'opts',text:'Как вы относитесь к употреблению алкоголя или веществ?',opts:[{t:'Практически не употребляю',s:{ALC:0}},{t:'Изредка — на социальных мероприятиях',s:{ALC:0}},{t:'Регулярно, но контролирую',s:{ALC:1}},{t:'Регулярно, и это иногда мешает жизни',s:{ALC:2.5}}],vrin:'v5a'},
+{id:29,blk:5,blkName:'ИМПУЛЬС / НАСТРОЕНИЕ',type:'s5',isValidity:true,text:'Я никогда не употреблял алкоголь в количестве, которое могло бы быть проблемой.',s:{L:0.5,K:0.5},vrin:'v5b'},
+{id:30,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'s5',text:'Воспоминания о прошлых событиях иногда захватывают меня — я будто снова переживаю их.',s:{PSD:2}},
+{id:31,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'s5',text:'Я намеренно избегаю мест, людей или тем, напоминающих о чём-то болезненном.',s:{PSD:1.5}},
+{id:32,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'opts',text:'Бывало ли, что тело реагирует — боль, онемение, дрожь — без медицинской причины?',opts:[{t:'Нет',s:{SOM:0}},{t:'Изредка — возможно от стресса',s:{SOM:1}},{t:'Да, регулярно — врачи не находят причины',s:{SOM:2.5}},{t:'Да, постоянно — сильно мешает жизни',s:{SOM:3,Fp:0.3}}]},
+{id:33,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'s5',text:'Иногда я чувствую себя отделённым от тела или ощущаю нереальность происходящего.',s:{PSD:1.5,SCZ:0.5}},
+{id:34,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'s5',isValidity:true,text:'В моём прошлом не было ничего травматичного или болезненного.',s:{K:1}},
+{id:35,blk:6,blkName:'ТРАВМА / ТЕЛО',type:'opts',text:'Если вы переживали травматический опыт — как он влияет на вас сейчас?',opts:[{t:'Не переживал ничего значимого',s:{PSD:0}},{t:'Было, но переработано — не влияет',s:{PSD:0.5}},{t:'Влияет — иногда накрывает неожиданно',s:{PSD:2}},{t:'Влияет постоянно и сильно',s:{PSD:3}}]},
+{id:36,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'s5',isValidity:true,text:'Я всегда честен с другими людьми — никогда не лгу даже в мелочах.',s:{L:2.5}},
+{id:37,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'s5',isValidity:true,text:'Иногда я говорю то, что люди хотят услышать, а не то, что думаю на самом деле.',s:{L:-1}},
+{id:38,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'opts',text:'Как вы ведёте себя с правилами, которые вам не нравятся?',opts:[{t:'Соблюдаю — порядок важен',s:{ANT:0}},{t:'Пытаюсь изменить через диалог',s:{ANT:0}},{t:'Нарушаю тихо, если уверен, что не поймают',s:{ANT:1.5}},{t:'Нарушаю открыто — правила для других',s:{ANT:3}}]},
+{id:39,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'s5',text:'Мне кажется, что большинство людей пытаются использовать меня или обмануть.',s:{PAR:2}},
+{id:40,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'s5',text:'Я был арестован или имел серьёзные проблемы с законом.',s:{ANT:2,F:0.3}},
+{id:41,blk:7,blkName:'ОТНОШЕНИЯ / КОНТРОЛЬ',type:'opts',text:'Что происходит, когда кто-то нарушает ваше доверие?',opts:[{t:'Расстраиваюсь, но прощаю и двигаюсь дальше',s:{PAR:0}},{t:'Долго не могу забыть — осторожничаю',s:{PAR:1}},{t:'Никогда не прощаю — доверие невозможно восстановить',s:{PAR:2,BPD:1}},{t:'Ищу способ отомстить или восстановить контроль',s:{ANT:2,PAR:1}}]},
+{id:42,blk:8,blkName:'ФП-КОНТРОЛЬ',type:'s5',isValidity:true,text:'Меня преследуют голоса с другой планеты, которые управляют моими действиями через радиоволны.',s:{Fp:3}},
+{id:43,blk:8,blkName:'ФП-КОНТРОЛЬ',type:'s5',isValidity:true,text:'Моя память абсолютна — я помню каждый день своей жизни в мельчайших деталях.',s:{L:1.5,Fp:0.5}},
+{id:44,blk:8,blkName:'ФП-КОНТРОЛЬ',type:'s5',isValidity:true,text:'Мой мозг работает настолько медленно, что я не могу понять ни одного вопроса этого теста.',s:{Fp:2}},
+{id:45,blk:8,blkName:'ФП-КОНТРОЛЬ',type:'s5',isValidity:true,text:'Иногда я произношу слова, совершенно не связанные с тем, что хотел сказать.',s:{SCZ:1,F:0.3}},
+{id:46,blk:8,blkName:'ФП-КОНТРОЛЬ',type:'opts',isValidity:true,text:'Почему вы проходите этот тест?',opts:[{t:'Хочу понять себя лучше',s:{K:0}},{t:'Интересно, что покажет',s:{K:0}},{t:'Хочу проверить, есть ли у меня проблемы',s:{K:0}},{t:'Хочу доказать себе или другим, что проблем нет',s:{K:1.5}}]},
+{id:47,blk:9,blkName:'ИДЕНТИЧНОСТЬ / ПРЛ',type:'s5',text:'Мои отношения с людьми часто бросает из крайности в крайность: сначала идеализирую, потом разочаровываюсь.',s:{BPD:2}},
+{id:48,blk:9,blkName:'ИДЕНТИЧНОСТЬ / ПРЛ',type:'s5',text:'Мой образ себя часто меняется — я не всегда понимаю, кто я и чего хочу.',s:{BPD:2}},
+{id:49,blk:9,blkName:'ИДЕНТИЧНОСТЬ / ПРЛ',type:'opts',text:'Как вы реагируете на мысль, что близкий человек может вас бросить?',opts:[{t:'Грустно, но справлюсь',s:{BPD:0}},{t:'Тревожно — стараюсь убедиться, что всё хорошо',s:{BPD:1}},{t:'Паника — делаю всё, чтобы удержать человека',s:{BPD:2.5}},{t:'Яростная реакция или желание уйти первым',s:{BPD:2,ANT:0.5}}]},
+{id:50,blk:9,blkName:'ИДЕНТИЧНОСТЬ / ПРЛ',type:'s5',text:'У меня были случаи самоповреждения или мысли о суициде.',s:{BPD:1.5,DEP:1,F:0.3}},
+{id:51,blk:10,blkName:'ФИНАЛЬНЫЙ КОНТРОЛЬ',type:'s5',isValidity:true,text:'Этот тест я прохожу честно — не пытаюсь выглядеть лучше или хуже.',s:{K:-0.5}},
+{id:52,blk:10,blkName:'ФИНАЛЬНЫЙ КОНТРОЛЬ',type:'s5',isValidity:true,text:'Когда я болен, я иногда преувеличиваю симптомы, чтобы меня воспринимали серьёзно.',s:{Fp:0.5,L:-0.5}},
+{id:53,blk:10,blkName:'ФИНАЛЬНЫЙ КОНТРОЛЬ',type:'s5',isValidity:true,text:'Мне важно произвести хорошее впечатление на людей — в том числе в тестах.',s:{K:1}},
+{id:54,blk:10,blkName:'ФИНАЛЬНЫЙ КОНТРОЛЬ',type:'opts',isValidity:true,text:'Если бы ваши ответы были абсолютно анонимны — вы ответили бы иначе?',opts:[{t:'Нет — отвечал честно',s:{L:0,K:0}},{t:'Возможно, в паре вопросов — незначительно',s:{K:0.5}},{t:'Да — некоторые вещи сказал бы откровеннее',s:{K:1}},{t:'Да — старался выглядеть лучше или хуже',s:{K:2,L:1}}]},
+{id:55,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'Мне трудно начать что-либо из-за страха неудачи или критики.',s:{ANX:1,DEP:0.5}},
+{id:56,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'Мой аппетит или вес значительно изменились за последние несколько месяцев.',s:{DEP:1,SOM:0.5}},
+{id:57,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'opts',text:'Как вы спите?',opts:[{t:'Нормально — 7-8 часов, просыпаюсь отдохнувшим',s:{DEP:0}},{t:'Иногда трудно заснуть, но в целом нормально',s:{ANX:0.5}},{t:'Плохо — бессонница, ранние пробуждения',s:{DEP:1.5,ANX:1}},{t:'Сплю слишком много или крайне мало — режим сломан',s:{DEP:2,MAN:0.5}}]},
+{id:58,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'Мне трудно сосредоточиться, принимать решения или запоминать информацию.',s:{DEP:1,ANX:0.5,SCZ:0.5}},
+{id:59,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'Я чувствую себя никчёмным или виноватым без очевидной причины.',s:{DEP:1.5},vrin:'v1b'},
+{id:60,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'У меня бывают навязчивые мысли или ритуалы, от которых трудно избавиться.',s:{ANX:1.5}},
+{id:61,blk:11,blkName:'КЛИНИЧЕСКИЕ',type:'s5',text:'Я избегаю социальных ситуаций из-за страха оценки или осуждения.',s:{ANX:1.5,DEP:0.5}},
+{id:62,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'s5',isValidity:true,text:'Большую часть времени я чувствую себя счастливым и довольным жизнью.',s:{DEP:-1},vrin:'v2b'},
+{id:63,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'s5',isValidity:true,text:'Иногда мне трудно контролировать потребление алкоголя.',s:{ALC:1.5},vrin:'v5c'},
+{id:64,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'s5',isValidity:true,text:'Я часто беспокоюсь о своём здоровье без медицинских оснований.',s:{ANX:1,SOM:1},vrin:'v4c'},
+{id:65,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'opts',isValidity:true,text:'Вернитесь мысленно к вопросу о голосах и галлюцинациях. Если бы пришлось ответить ещё раз:',opts:[{t:'Ответил бы так же — ничего подобного нет',s:{SCZ:0}},{t:'Ответил бы так же — да, такое бывает',s:{SCZ:0.5}},{t:'Затрудняюсь — не помню, что отвечал',s:{VRIN:1}},{t:'Пожалуй, изменил бы ответ',s:{VRIN:2}}]},
+{id:66,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'s5',isValidity:true,text:'Мне всегда легко принимать решения — я никогда не сомневаюсь.',s:{L:1.5}},
+{id:67,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'s5',isValidity:true,text:'Суицидальные мысли мне абсолютно незнакомы — я никогда их не испытывал.',s:{},vrin:'v3b'},
+{id:68,blk:12,blkName:'ПОСЛЕДОВАТЕЛЬНОСТЬ',type:'opts',isValidity:true,text:'Если бы кто-то читал ваши ответы на этот тест, что бы вы почувствовали?',opts:[{t:'Ничего особенного — я отвечал честно',s:{K:0}},{t:'Лёгкое смущение — некоторые вещи личные',s:{K:0.5}},{t:'Тревогу — возможно, я сказал слишком много',s:{ANX:0.5}},{t:'Облегчение — наконец-то можно сказать правду',s:{K:-0.5}}]},
+];
+
+let cur=0,ans=new Array(Q.length).fill(null);
+
+function render(){
+  const q=Q[cur],total=Q.length,pct=Math.round((cur/total)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent='БЛОК '+q.blk+' / 12 — '+q.blkName;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('nav-hint').textContent=(cur+1)+' / '+total;
+  const container=document.getElementById('q-container');
+  container.innerHTML='';
+  const card=document.createElement('div');
+  card.className='q-card'+(q.isValidity?' is-validity':'');
+  let inner='<div class="q-top"><div class="q-num">'+String(cur+1).padStart(2,'0')+'</div><div class="q-txt">'+q.text+'</div></div>';
+  if(q.type==='s5'){
+    inner+='<div class="scale-wrap"><div class="scale-labels"><span>Совершенно не согласен</span><span>Полностью согласен</span></div><div class="scale-row">'+[1,2,3,4,5].map(v=>'<button class="scale-btn'+(ans[cur]===v?' sel':'')+'" onclick="pickScale('+v+')">'+v+'</button>').join('')+'</div></div>';
+  } else {
+    inner+='<div class="opts-wrap">'+q.opts.map((o,i)=>'<button class="opt-btn'+(ans[cur]===i?' sel':'')+'" onclick="pickOpt('+i+')"><span class="opt-marker"></span><span>'+o.t+'</span></button>').join('')+'</div>';
+  }
+  card.innerHTML=inner;
+  container.appendChild(card);
+  document.getElementById('next-btn').disabled=ans[cur]===null;
+  document.getElementById('next-btn').textContent=cur===total-1?'получить результат →':'далее →';
+  document.getElementById('back-btn').style.display=cur>0?'inline-block':'none';
+}
+function pickScale(v){ans[cur]=v;document.querySelectorAll('.scale-btn').forEach((b,i)=>b.classList.toggle('sel',i===v-1));document.getElementById('next-btn').disabled=false;}
+function pickOpt(i){ans[cur]=i;document.querySelectorAll('.opt-btn').forEach((b,j)=>b.classList.toggle('sel',j===i));document.getElementById('next-btn').disabled=false;}
+function goNext(){if(ans[cur]===null)return;if(cur<Q.length-1){cur++;render();window.scrollTo({top:0,behavior:'smooth'});}else buildResult();}
+function goBack(){if(cur>0){cur--;render();window.scrollTo({top:0,behavior:'smooth'});}}
+
+function score(){
+  const sc={DEP:0,ANX:0,SCZ:0,MAN:0,PSD:0,ALC:0,SOM:0,ANT:0,PAR:0,BPD:0,L:0,F:0,K:0,Fp:0,VRIN:0};
+  const vrin_vals={};
+  Q.forEach((q,i)=>{
+    const a=ans[i];if(a===null)return;
+    const rs={};
+    if(q.type==='s5'){const w=(a-1)/4;Object.entries(q.s||{}).forEach(([k,m])=>{rs[k]=(rs[k]||0)+w*m;});}
+    else{const opt=q.opts[a];Object.entries(opt.s||{}).forEach(([k,v])=>{rs[k]=(rs[k]||0)+v;});}
+    Object.entries(rs).forEach(([k,v])=>{if(k in sc)sc[k]+=v;});
+    if(q.vrin)vrin_vals[q.vrin]=a;
+  });
+  const contradictions=[];
+  if(vrin_vals['v1a']!==undefined&&vrin_vals['v1b']!==undefined&&Math.abs(vrin_vals['v1a']-vrin_vals['v1b'])>=3){sc.VRIN+=2;contradictions.push({desc:'Противоречие: отрицаете подавленность, но признаёте чувство никчёмности (или наоборот)',severity:2});}
+  if(vrin_vals['v2a']!==undefined&&vrin_vals['v2b']!==undefined&&vrin_vals['v2a']+vrin_vals['v2b']>=9){sc.VRIN+=2;contradictions.push({desc:'Противоречие: высокая ангедония и одновременно высокое ощущение счастья',severity:2});}
+  if(vrin_vals['v3a']!==undefined&&vrin_vals['v3b']!==undefined&&vrin_vals['v3a']>=4&&vrin_vals['v3b']>=4){sc.VRIN+=3;contradictions.push({desc:'КРИТИЧЕСКОЕ противоречие: признаёте мысли о смерти и одновременно полностью отрицаете суицидальные мысли',severity:3});}
+  if(vrin_vals['v4a']!==undefined&&vrin_vals['v4b']!==undefined&&Math.abs(vrin_vals['v4a']-vrin_vals['v4b'])>=3){sc.VRIN+=1.5;contradictions.push({desc:'Непоследовательность в оценке тревоги',severity:1});}
+  const q28i=Q.findIndex(q=>q.id===28),q29i=Q.findIndex(q=>q.id===29);
+  if(ans[q28i]!==null&&ans[q29i]!==null&&ans[q28i]>=2&&ans[q29i]>=4){sc.VRIN+=2;contradictions.push({desc:'Противоречие: регулярное употребление алкоголя, но утверждение «никогда не было проблем»',severity:2});}
+  return{sc,contradictions};
+}
+
+function buildResult(){
+  const{sc,contradictions}=score();
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('intro-block').style.display='none';
+  const res=document.getElementById('result');
+  res.style.display='block';res.innerHTML='';
+  // validity
+  const v={flags:[],level:'ok'};
+  if(sc.L>3)v.flags.push({msg:'ШКАЛА ЛЖИ ПОВЫШЕНА: вы систематически выбирали ответы, делающие вас слишком хорошим. Реальные клинические показатели занижены.',sev:3,type:'fake_good'});
+  else if(sc.L>1.5)v.flags.push({msg:'Умеренное повышение шкалы лжи: склонность представлять себя в лучшем свете.',sev:2,type:'fake_good_mild'});
+  if(sc.Fp>2)v.flags.push({msg:'ШКАЛА СИМУЛЯЦИИ ПОВЫШЕНА: вы выбирали симптомы, которые реальные пациенты редко описывают буквально. Признак симуляции.',sev:3,type:'fake_bad'});
+  if(sc.F>3&&sc.Fp<1.5)v.flags.push({msg:'Высокий F без симуляции: вероятен реальный острый дистресс.',sev:1,type:'genuine_distress'});
+  if(sc.K>2.5)v.flags.push({msg:'ШКАЛА КОРРЕКЦИИ ПОВЫШЕНА: защитная позиция. Возможно скрываете симптомы. Клинические баллы занижены.',sev:2,type:'defensive'});
+  if(sc.VRIN>3)v.flags.push({msg:'ВЫСОКАЯ НЕПОСЛЕДОВАТЕЛЬНОСТЬ: противоречивые ответы на схожие вопросы. Результаты ненадёжны.',sev:3,type:'inconsistent'});
+  else if(sc.VRIN>1.5)v.flags.push({msg:'Умеренная непоследовательность: обнаружены противоречия в ответах.',sev:2,type:'inconsistent_mild'});
+  const maxSev=v.flags.length>0?Math.max(...v.flags.map(f=>f.sev)):0;
+  v.level=maxSev>=3?'invalid':maxSev>=2?'caution':'ok';
+  const corr=v.flags.some(f=>f.type==='fake_good'||f.type==='defensive')?1.3:v.flags.some(f=>f.type==='fake_bad')?0.7:1;
+  const DEP=sc.DEP*corr,ANX=sc.ANX*corr,PSD=sc.PSD*corr,BPD=sc.BPD*corr,ALC=sc.ALC*corr;
+  const cl=[];
+  if(DEP>5)cl.push('выраженная депрессивная симптоматика');else if(DEP>2.5)cl.push('субдепрессивные признаки');
+  if(ANX>4)cl.push('выраженная тревога');else if(ANX>2)cl.push('субклиническая тревожность');
+  if(sc.SCZ>3)cl.push('психотические признаки');
+  if(sc.MAN>3)cl.push('маниакальные черты');
+  if(PSD>4)cl.push('ПТСР-симптоматика');
+  if(BPD>4)cl.push('черты ПРЛ');
+  if(sc.ANT>3)cl.push('антисоциальные черты');
+  const label=cl.length?cl.slice(0,2).join(' + '):'клинически значимых признаков не выявлено';
+  const tagline=cl.length?'Скрининг выявил: '+cl.join(', ')+'. Это не диагноз — но сигнал, требующий внимания специалиста.':'Скрининг не выявил клинически значимых симптомов.';
+  const now=new Date().toLocaleDateString('ru-RU');
+  const statusColor=v.level==='invalid'?'var(--red)':v.level==='caution'?'var(--amber)':'var(--green)';
+  const statusText=v.level==='invalid'?'НЕДОСТОВЕРЕН':v.level==='caution'?'ОСТОРОЖНОСТЬ':'ДОСТОВЕРЕН';
+  const col=p=>p>60?'var(--red)':p>30?'var(--amber)':'var(--green)';
+  const Lpct=Math.min(100,Math.round((sc.L/5)*100));
+  const Fpct=Math.min(100,Math.round((sc.F/4)*100));
+  const Kpct=Math.min(100,Math.round((sc.K/4)*100));
+  const FPpct=Math.min(100,Math.round((sc.Fp/5)*100));
+  const VRpct=Math.min(100,Math.round((sc.VRIN/6)*100));
+  let warnHtml='';
+  if(v.flags.length)warnHtml+='<div class="vp-warn">'+v.flags.map(f=>'&#9658; '+f.msg).join('<br>')+'</div>';
+  if(contradictions.length)warnHtml+='<div style="padding:14px 20px;border-top:1px solid var(--border)">'+contradictions.map(c=>'<div class="contradiction-flag">&#9873; '+c.desc+'</div>').join('')+'</div>';
+  const dims=[{n:'Депрессия',v:DEP,max:8,c:'#c0392b'},{n:'Тревога',v:ANX,max:8,c:'#e67e22'},{n:'Психоз',v:sc.SCZ,max:6,c:'#8e44ad'},{n:'Мания / БАР',v:sc.MAN,max:5,c:'#f39c12'},{n:'ПТСР',v:PSD,max:7,c:'#16a085'},{n:'ПРЛ',v:BPD,max:6,c:'#e74c3c'},{n:'Зависимость',v:ALC,max:5,c:'#7f8c8d'},{n:'Антисоциальность',v:sc.ANT,max:6,c:'#2c3e50'},{n:'Параноя',v:sc.PAR,max:5,c:'#6c3483'},{n:'Соматизация',v:sc.SOM,max:5,c:'#1a5276'}];
+  const barRows=dims.map(d=>{const p=Math.round((Math.min(d.max,d.v)/d.max)*100);return'<div class="bar-item"><div class="bar-label">'+d.n+'</div><div class="bar-track"><div class="bar-fill" data-w="'+p+'" style="width:0%;background:'+d.c+'"></div></div><div class="bar-pct" style="color:'+d.c+'">'+p+'%</div></div>';}).join('');
+  const findings=[];
+  if(v.level==='invalid')findings.push({title:'ПРОФИЛЬ ПРИЗНАН НЕДОСТОВЕРНЫМ',sev:3,text:'Шкалы достоверности указывают на систематическое искажение ответов. Результаты скорректированы. Для надёжного результата пройдите тест повторно честно.'});
+  else if(v.level==='caution')findings.push({title:'ОСТОРОЖНАЯ ИНТЕРПРЕТАЦИЯ',sev:2,text:'Обнаружены признаки защитной позиции или непоследовательности. Результаты скорректированы.'});
+  if(DEP>5)findings.push({title:'КЛИНИЧЕСКИ ЗНАЧИМАЯ ДЕПРЕССИЯ',sev:3,text:'Ваши ответы соответствуют умеренной или тяжёлой депрессивной симптоматике: сниженное настроение, ангедония, нарушения сна и энергии. Это не грустное настроение — это расстройство, которое поддаётся лечению. Без вмешательства депрессии не проходят самостоятельно.'});
+  else if(DEP>2.5)findings.push({title:'СУБДЕПРЕССИВНЫЕ ПРИЗНАКИ',sev:2,text:'Признаки депрессии присутствуют, но не достигают клинического порога. При продолжении — риск перехода в полноценный эпизод.'});
+  if(ANX>4)findings.push({title:'КЛИНИЧЕСКИ ЗНАЧИМАЯ ТРЕВОГА',sev:3,text:'Высокий уровень тревоги — возможно ГТР, паническое расстройство или социальная фобия. Физические симптомы и нарушение функционирования указывают на необходимость оценки психиатра.'});
+  else if(ANX>2)findings.push({title:'СУБКЛИНИЧЕСКАЯ ТРЕВОЖНОСТЬ',sev:2,text:'Тревога присутствует и влияет на качество жизни, но не достигает полного диагностического порога.'});
+  if(sc.SCZ>3)findings.push({title:'ПРИЗНАКИ ПСИХОТИЧЕСКОГО СПЕКТРА',sev:3,text:'Возможные галлюцинации, параноидные идеи, дезорганизованное мышление. Это требует немедленной оценки психиатра.'});
+  if(sc.MAN>3)findings.push({title:'МАНИАКАЛЬНЫЕ / ГИПОМАНИАКАЛЬНЫЕ ПРИЗНАКИ',sev:3,text:'Эпизоды с резко сниженной потребностью во сне и высокой энергией, импульсивность — признаки биполярного расстройства. Без лечения эпизоды учащаются.'});
+  if(PSD>4)findings.push({title:'ПТСР-СИМПТОМАТИКА',sev:3,text:'Флэшбэки, избегание, гиперреактивность. Травматический опыт не переработан. EMDR и травма-ориентированная КПТ — эффективные методы.'});
+  if(BPD>4)findings.push({title:'ЧЕРТЫ ПОГРАНИЧНОГО РАССТРОЙСТВА ЛИЧНОСТИ',sev:3,text:'Нестабильность идентичности, хаотичные отношения, страх отвержения, импульсивность. DBT — специфический и эффективный метод лечения.'});
+  if(sc.ANT>3)findings.push({title:'АНТИСОЦИАЛЬНЫЕ ЧЕРТЫ',sev:3,text:'Пренебрежение правилами и правами других, отсутствие раскаяния. Это не независимость — это риск серьёзных последствий.'});
+  if(sc.PAR>2.5)findings.push({title:'ПАРАНОИДНЫЕ ТЕНДЕНЦИИ',sev:2,text:'Выраженное недоверие, ощущение преследования. Это изолирует и исключает настоящую близость.'});
+  if(ALC>2.5)findings.push({title:'ПРИЗНАКИ ПРОБЛЕМНОГО УПОТРЕБЛЕНИЯ',sev:2,text:'Употребление достигает уровня, влияющего на функционирование. Под поверхностью обычно тревога или депрессия.'});
+  if(sc.SOM>2)findings.push({title:'СОМАТИЗАЦИЯ',sev:2,text:'Физические симптомы без медицинского объяснения. Тело говорит то, что психика не может выразить словами.'});
+  if(!findings.length)findings.push({title:'КЛИНИЧЕСКИ ЗНАЧИМЫХ ПРИЗНАКОВ НЕ ВЫЯВЛЕНО',sev:1,text:'По всем шкалам — норма или субклинический уровень. Если достоверность высокая — это хороший результат.'});
+  const findHtml=findings.map(f=>'<div class="finding sev-'+f.sev+'"><h4>'+f.title+'</h4><p>'+f.text+'</p></div>').join('');
+  res.innerHTML=
+    '<div class="res-masthead"><div class="res-stamp">КЛИНИЧЕСКИЙ СКРИНИНГ<br>'+now+'<br>68 ВОПРОСОВ</div><div class="res-verdict-label">ИТОГОВЫЙ ПРОФИЛЬ</div><div class="res-verdict">'+label+'</div><div class="res-tagline">'+tagline+'</div></div>'+
+    '<div class="validity-panel"><div class="vp-header">ШКАЛЫ ДОСТОВЕРНОСТИ &mdash; СТАТУС: <span style="color:'+statusColor+'">'+statusText+'</span></div><div class="vp-grid"><div class="vp-cell"><div class="vp-scale-name">L &mdash; ЛОЖЬ</div><div class="vp-scale-val" style="color:'+col(Lpct)+'">'+Lpct+'%</div><div class="vp-scale-desc">'+(Lpct>60?'Высокое &mdash; попытка выглядеть идеальным':Lpct>30?'Умеренное':'Норма')+'</div></div><div class="vp-cell"><div class="vp-scale-name">F &mdash; НЕЧАСТЫЕ</div><div class="vp-scale-val" style="color:'+col(Fpct)+'">'+Fpct+'%</div><div class="vp-scale-desc">'+(Fpct>60?'Высокое &mdash; симуляция или острый дистресс':Fpct>30?'Умеренное':'Норма')+'</div></div><div class="vp-cell"><div class="vp-scale-name">K &mdash; КОРРЕКЦИЯ</div><div class="vp-scale-val" style="color:'+col(Kpct)+'">'+Kpct+'%</div><div class="vp-scale-desc">'+(Kpct>60?'Высокое &mdash; защитная позиция':Kpct>30?'Умеренное':'Норма')+'</div></div><div class="vp-cell"><div class="vp-scale-name">Fp &mdash; СИМУЛЯЦИЯ</div><div class="vp-scale-val" style="color:'+col(FPpct)+'">'+FPpct+'%</div><div class="vp-scale-desc">'+(FPpct>50?'Высокое &mdash; признаки симуляции':FPpct>20?'Умеренное':'Норма')+'</div></div><div class="vp-cell"><div class="vp-scale-name">VRIN &mdash; ПРОТИВОРЕЧИЯ</div><div class="vp-scale-val" style="color:'+col(VRpct)+'">'+VRpct+'%</div><div class="vp-scale-desc">'+(VRpct>50?'Высокое &mdash; непоследовательность':VRpct>25?'Умеренное':'Норма')+'</div></div></div>'+warnHtml+'</div>'+
+    '<div class="res-block"><div class="res-block-title"><span class="tag-dot d-blue"></span>КЛИНИЧЕСКИЙ ПРОФИЛЬ'+(v.level!=='ok'?' (с поправкой)':'')+'</div><div class="bar-list">'+barRows+'</div></div>'+
+    '<div class="res-block"><div class="res-block-title"><span class="tag-dot d-red"></span>КЛИНИЧЕСКИЕ НАХОДКИ &mdash; БЕЗ СМЯГЧЕНИЙ</div><div class="res-block-body">'+findHtml+'</div></div>'+
+    '<div class="res-footer"><b>Методология:</b> MMPI-2 validity scales (L, F, K, Fp, VRIN), SIMS, M-FAST, DSM-5 скрининг по 10 расстройствам.<br><br><b>Ограничения:</b> Это скрининг, не диагноз. Для постановки диагноза необходима очная консультация психиатра.</div>'+
+    '<div style="text-align:center;margin-top:24px"><button class="btn btn-primary" onclick="location.reload()">&#8635; пройти заново</button></div>';
+  setTimeout(()=>document.querySelectorAll('.bar-fill[data-w]').forEach(b=>b.style.width=b.dataset.w+'%'),150);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
